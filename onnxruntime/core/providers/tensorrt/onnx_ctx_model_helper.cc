@@ -269,9 +269,12 @@ bool IsRelativePathToParentPath(const std::string& path_string) {
  * The cache name of weight-refitted engine is TensorrtExecutionProvider_TRTKernel_XXXXX.engine
  */
 std::string GetWeightRefittedEnginePath(std::string stripped_engine_cache) {
+  // Keep the folder, so the refitted engine lands beside the stripped engine, where the EP looks
+  // for it, and not in the process working directory.
   std::filesystem::path stripped_engine_cache_path(stripped_engine_cache);
-  std::string refitted_engine_cache_path = stripped_engine_cache_path.stem().stem().string() + ".engine";
-  return refitted_engine_cache_path;
+  std::filesystem::path refitted_engine_cache_path =
+      stripped_engine_cache_path.parent_path() / stripped_engine_cache_path.stem().stem();
+  return refitted_engine_cache_path.string() + ".engine";
 }
 
 bool IsWeightStrippedEngineCache(std::filesystem::path& engine_cache_path) {
